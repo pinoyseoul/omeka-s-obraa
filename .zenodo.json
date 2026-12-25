@@ -1,0 +1,41 @@
+{
+  "title": "Obraa for Omeka S: Internet Archive Preservation, ARK Minting, and AI Opt-Out Module",
+  "upload_type": "software",
+  "access_right": "open",
+  "language": "eng",
+  "license": "gpl-3.0-or-later",
+  "creators": [
+    {
+      "name": "Ang, Nash",
+      "affiliation": "OBRAA",
+      "orcid": "0009-0001-7920-4027"
+    }
+  ],
+  "description": "Cultural heritage sites using Omeka S often lack dedicated preservation pipelines to back up public exhibition items or publish machine-readable AI crawling signals.\n\nObraa for Omeka S integrates automated Internet Archive Save Page Now snapshots, ARK identifier minting and external indexing, and W3C TDMRep AI opt-out headers directly into standard Omeka S item workflows.",
+  "keywords": [
+    "Omeka S",
+    "Internet Archive",
+    "ARK",
+    "W3C TDMRep",
+    "digital preservation",
+    "GLAM",
+    "PHP",
+    "OBRAA"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/pinoyseoul/omeka-s-obraa",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://obraa.org",
+      "relation": "isDescribedBy"
+    },
+    {
+      "identifier": "https://omeka.org/s/",
+      "relation": "references"
+    }
+  ],
+  "notes": "Compatible with Omeka S 4.x and PHP 8.1 through 8.3. Includes ready-to-install Obraa.zip release asset. Archived in Software Heritage under Save Request #2804584."
+}
