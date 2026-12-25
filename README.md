@@ -1,5 +1,7 @@
 # OBRAA for Omeka S
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25638349.svg)](https://doi.org/10.5281/zenodo.25638349)
+
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Omeka S](https://img.shields.io/badge/Omeka%20S-%5E4.0.0-1f6feb.svg)](https://omeka.org/s/)
 [![OBRAA](https://img.shields.io/badge/OBRAA-obraa.org-1f6feb.svg)](https://obraa.org)
