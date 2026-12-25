@@ -1,0 +1,26 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "type": "SoftwareSourceCode",
+  "applicationCategory": "Omeka S Module - OBRAA",
+  "codeRepository": "https://github.com/pinoyseoul/omeka-s-obraa",
+  "issueTracker": "https://github.com/pinoyseoul/omeka-s-obraa/issues",
+  "description": "Omeka S 4.x module that backs up public collection pages to the Internet Archive, adds AI scraping opt-out signals, and anchors file authenticity checksums with permanent links via OBRAA.",
+  "keywords": [
+    "Omeka S",
+    "OBRAA",
+    "Internet Archive",
+    "AI Consent",
+    "TDM",
+    "GLAM",
+    "Cultural Heritage",
+    "Persistent Identifiers",
+    "ARK",
+    "PHP"
+  ],
+  "license": "https://spdx.org/licenses/GPL-3.0-or-later",
+  "name": "omeka-s-obraa",
+  "programmingLanguage": "PHP",
+  "runtimePlatform": "Omeka S ^4.0.0 / PHP 8.1+",
+  "version": "0.1.0",
+  "developmentStatus": "active"
+}
