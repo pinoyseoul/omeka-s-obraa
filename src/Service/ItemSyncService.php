@@ -114,10 +114,29 @@ class ItemSyncService
         // If a new ARK was minted (or healed via existingSlug), append it safely to dcterms:identifier
         $returnedPid = (string) ($result['pid'] ?? '');
         if (!$dryRun && $result['ok'] && $existingPid === null && $returnedPid !== '' && $itemId > 0) {
-            $this->appendMintedPidToItem($itemId, $returnedPid);
+            if (!$this->itemAlreadyHasIdentifier($item, $returnedPid)) {
+                $this->appendMintedPidToItem($itemId, $returnedPid);
+            }
         }
 
         return $result;
+    }
+
+    private function itemAlreadyHasIdentifier(ItemRepresentation $item, string $pid): bool
+    {
+        $target = strtolower(trim($pid));
+        $values = $item->value('dcterms:identifier', ['all' => true]);
+        if (!is_array($values)) {
+            return false;
+        }
+        foreach ($values as $value) {
+            $literal = strtolower(trim((string) $value->value()));
+            $uri = method_exists($value, 'uri') ? strtolower(trim((string) $value->uri())) : '';
+            if ($literal === $target || $uri === $target) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

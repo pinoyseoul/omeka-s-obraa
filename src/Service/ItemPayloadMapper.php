@@ -181,6 +181,11 @@ class ItemPayloadMapper
                 $creators[] = $name;
             }
         }
+        $publisher = substr(trim((string) ($itemData['publisher'] ?? '')), 0, 240);
+        // dx.obraa.org requires at least one creator when auto-minting an institutional ARK
+        if (empty($creators) && $existingPid === null) {
+            $creators[] = $publisher !== '' ? $publisher : 'Unknown Creator';
+        }
 
         $releaseDate = self::normalizeDate(isset($itemData['date']) ? (string) $itemData['date'] : null);
         $aiDisclosure = (string) ($itemData['ai_disclosure'] ?? 'none');
@@ -194,7 +199,7 @@ class ItemPayloadMapper
             'resource_type' => $mappedType['resource_type'],
             'tdm_reservation' => ($itemData['tdm_reservation'] ?? true) !== false,
             'ai_disclosure' => $aiDisclosure,
-            'source_platform' => 'omeka-s',
+            'source_platform' => 'omeka',
         ];
 
         if ($existingPid !== null) {
@@ -214,7 +219,6 @@ class ItemPayloadMapper
         if ($description !== '') {
             $payload['description'] = $description;
         }
-        $publisher = substr(trim((string) ($itemData['publisher'] ?? '')), 0, 240);
         if ($publisher !== '') {
             $payload['publisher'] = $publisher;
         }
@@ -278,8 +282,24 @@ class ItemPayloadMapper
         }
 
         $primaryMedia = method_exists($item, 'primaryMedia') ? $item->primaryMedia() : null;
-        $sha256 = ($primaryMedia !== null && method_exists($primaryMedia, 'sha256')) ? (string) $primaryMedia->sha256() : '';
-        $mediaType = ($primaryMedia !== null && method_exists($primaryMedia, 'mediaType')) ? (string) $primaryMedia->mediaType() : '';
+        $sha256 = ($primaryMedia !== null && method_exists($primaryMedia, 'sha256')) ? trim((string) $primaryMedia->sha256()) : '';
+        $mediaType = ($primaryMedia !== null && method_exists($primaryMedia, 'mediaType')) ? trim((string) $primaryMedia->mediaType()) : '';
+
+        // If primaryMedia is an oEmbed/IIIF link with no file hash, scan remaining media for a real uploaded file SHA-256
+        if (!preg_match('/^[a-f0-9]{64}$/i', $sha256) && method_exists($item, 'media')) {
+            foreach ((array) $item->media() as $media) {
+                if (is_object($media) && method_exists($media, 'sha256')) {
+                    $candidateSha = trim((string) $media->sha256());
+                    if (preg_match('/^[a-f0-9]{64}$/i', $candidateSha)) {
+                        $sha256 = $candidateSha;
+                        if ($mediaType === '' && method_exists($media, 'mediaType')) {
+                            $mediaType = trim((string) $media->mediaType());
+                        }
+                        break;
+                    }
+                }
+            }
+        }
 
         $dcDate = $item->value('dcterms:date');
         $dcType = $item->value('dcterms:type');

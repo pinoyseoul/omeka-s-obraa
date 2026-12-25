@@ -53,8 +53,15 @@ class Module extends AbstractModule
             $detectedBaseUrl = '';
         }
 
+        $savedToken = trim((string) $settings->get('obraa_api_token', ''));
+        if ($savedToken !== '' && $form->has('obraa_api_token')) {
+            $tokenEl = $form->get('obraa_api_token');
+            $tokenEl->setAttribute('placeholder', 'Saved: ' . ObraaClient::maskToken($savedToken));
+        }
+
         $form->setData([
             'obraa_api_token' => '',
+            'obraa_clear_token' => false,
             'obraa_api_url' => $settings->get('obraa_api_url', ObraaClient::DEFAULT_API_URL),
             'obraa_public_base_url' => $settings->get('obraa_public_base_url', $detectedBaseUrl),
             'obraa_site_slug' => $settings->get('obraa_site_slug', ''),
@@ -90,8 +97,13 @@ class Module extends AbstractModule
         $data = $form->getData();
         $submittedToken = trim((string) ($data['obraa_api_token'] ?? ''));
         $existingToken = trim((string) $settings->get('obraa_api_token', ''));
-        // Preserve existing saved token when password field is submitted blank
-        $effectiveToken = $submittedToken !== '' ? $submittedToken : $existingToken;
+        $clearToken = !empty($data['obraa_clear_token']);
+        // Preserve existing saved token when password field is submitted blank unless explicitly cleared
+        if ($clearToken && $submittedToken === '') {
+            $effectiveToken = '';
+        } else {
+            $effectiveToken = $submittedToken !== '' ? $submittedToken : $existingToken;
+        }
 
         $apiUrl = trim((string) ($data['obraa_api_url'] ?? ObraaClient::DEFAULT_API_URL));
         $publicBaseUrl = rtrim(trim((string) ($data['obraa_public_base_url'] ?? '')), '/');

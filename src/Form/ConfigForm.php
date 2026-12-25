@@ -26,6 +26,18 @@ class ConfigForm extends Form
         ]);
 
         $this->add([
+            'name' => 'obraa_clear_token',
+            'type' => Element\Checkbox::class,
+            'options' => [
+                'label' => 'Disconnect and clear saved OBRAA API token', // @translate
+                'info' => 'Check this box and save to remove your stored OBRAA token without uninstalling the module.', // @translate
+            ],
+            'attributes' => [
+                'id' => 'obraa_clear_token',
+            ],
+        ]);
+
+        $this->add([
             'name' => 'obraa_public_base_url',
             'type' => Element\Url::class,
             'options' => [

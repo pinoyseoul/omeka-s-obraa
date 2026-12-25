@@ -63,7 +63,7 @@ $existingNoSha = ItemPayloadMapper::buildFromArray([
 assertSameValue('Image', $existingNoSha['resource_type'] ?? null, 'maps image/jpeg to Image');
 assertSameValue('1924-05-01', $existingNoSha['release_date'] ?? null, 'normalizes YYYY-MM to YYYY-MM-01');
 assertSameValue(false, array_key_exists('sha256', $existingNoSha ?? []), 'never fabricates sha256 when missing');
-assertSameValue('omeka-s', $existingNoSha['source_platform'] ?? null, 'sets source_platform to omeka-s');
+assertSameValue('omeka', $existingNoSha['source_platform'] ?? null, 'sets source_platform to omeka');
 
 $validSha = str_repeat('a', 64);
 $autoMintPayload = ItemPayloadMapper::buildFromArray([
@@ -77,6 +77,7 @@ $autoMintPayload = ItemPayloadMapper::buildFromArray([
 assertSameValue('Sound', $autoMintPayload['resource_type'] ?? null, 'maps audio/mpeg to Sound');
 assertSameValue('a1', $autoMintPayload['shoulder'] ?? null, 'assigns a1 audio shoulder for auto-mint');
 assertSameValue($validSha, $autoMintPayload['sha256'] ?? null, 'passes real native sha256');
+assertSameValue(['Unknown Creator'], $autoMintPayload['creators'] ?? null, 'falls back to Unknown Creator when auto-minting without dcterms:creator');
 assertSameValue(false, array_key_exists('pid', $autoMintPayload ?? []), 'omits pid when auto-minting');
 
 // 4. Self-healing 409 IMMUTABLE_INITIAL_FINGERPRINT retries without sha256
