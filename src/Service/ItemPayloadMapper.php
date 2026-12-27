@@ -81,7 +81,7 @@ class ItemPayloadMapper
     }
 
     /**
-     * Maps MIME type and Dublin Core type into DataCite 4.6 resource_type + OBRAA ARK shoulder.
+     * Maps MIME type and Dublin Core type into DataCite resource_type + OBRAA ARK shoulder.
      *
      * @return array{resource_type: string, shoulder: string}
      */
