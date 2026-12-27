@@ -90,20 +90,47 @@ class ItemPayloadMapper
         $mime = strtolower(trim((string) $mimeType));
         $type = strtolower(trim((string) $dcType));
 
-        if (str_starts_with($mime, 'video/') || str_contains($type, 'moving image') || str_contains($type, 'film') || str_contains($type, 'video')) {
+        if (str_starts_with($mime, 'video/') || str_contains($type, 'moving image') || str_contains($type, 'movingimage') || str_contains($type, 'audiovisual') || str_contains($type, 'film') || str_contains($type, 'video')) {
             return ['resource_type' => 'Audiovisual', 'shoulder' => 'v1'];
         }
-        if (str_starts_with($mime, 'audio/') || str_contains($type, 'sound') || str_contains($type, 'audio') || str_contains($type, 'oral history')) {
+        if (str_starts_with($mime, 'audio/') || str_contains($type, 'sound') || str_contains($type, 'audio') || str_contains($type, 'oral history') || str_contains($type, 'music')) {
             return ['resource_type' => 'Sound', 'shoulder' => 'a1'];
         }
-        if (str_starts_with($mime, 'image/') || str_contains($type, 'still image') || str_contains($type, 'photograph') || str_contains($type, 'image') || str_contains($type, 'artwork')) {
+        if (str_starts_with($mime, 'image/') || str_contains($type, 'still image') || str_contains($type, 'stillimage') || str_contains($type, 'photograph') || str_contains($type, 'image') || str_contains($type, 'artwork')) {
             return ['resource_type' => 'Image', 'shoulder' => 'm1'];
+        }
+        if (str_contains($type, 'patent')) {
+            return ['resource_type' => 'Patent', 'shoulder' => 'p2'];
         }
         if (str_contains($type, 'dataset') || $mime === 'text/csv' || $mime === 'application/vnd.ms-excel') {
             return ['resource_type' => 'Dataset', 'shoulder' => 'd1'];
         }
-        if (str_contains($type, 'software') || str_contains($type, 'code')) {
+        if (str_contains($type, 'software') || str_contains($type, 'notebook') || str_contains($type, 'workflow') || str_contains($type, 'code')) {
             return ['resource_type' => 'Software', 'shoulder' => 's1'];
+        }
+        if (str_contains($type, 'poster')) {
+            return ['resource_type' => 'Poster', 'shoulder' => 'p1'];
+        }
+        if (str_contains($type, 'presentation') || str_contains($type, 'slides')) {
+            return ['resource_type' => 'Presentation', 'shoulder' => 'p1'];
+        }
+        if (str_contains($type, 'proceeding')) {
+            return ['resource_type' => 'ConferenceProceeding', 'shoulder' => 'p1'];
+        }
+        if (str_contains($type, 'conference')) {
+            return ['resource_type' => 'ConferencePaper', 'shoulder' => 'p1'];
+        }
+        if (str_contains($type, 'thesis') || str_contains($type, 'dissertation')) {
+            return ['resource_type' => 'Dissertation', 'shoulder' => 'p1'];
+        }
+        if (str_contains($type, 'report')) {
+            return ['resource_type' => 'Report', 'shoulder' => 'p1'];
+        }
+        if (str_contains($type, 'journal') || str_contains($type, 'article')) {
+            return ['resource_type' => 'JournalArticle', 'shoulder' => 'p1'];
+        }
+        if (str_contains($type, 'collection')) {
+            return ['resource_type' => 'Collection', 'shoulder' => 'p1'];
         }
         if (str_contains($type, 'book')) {
             return ['resource_type' => 'Book', 'shoulder' => 'p1'];
@@ -229,6 +256,20 @@ class ItemPayloadMapper
         if ($validSha256 !== null) {
             $payload['sha256'] = $validSha256;
         }
+        $language = substr(trim((string) ($itemData['language'] ?? '')), 0, 16);
+        if ($language !== '') {
+            $payload['language_tag'] = $language;
+        }
+        $subjects = [];
+        foreach ((array) ($itemData['subjects'] ?? []) as $subj) {
+            $s = substr(trim((string) $subj), 0, 120);
+            if ($s !== '') {
+                $subjects[] = $s;
+            }
+        }
+        if (!empty($subjects)) {
+            $payload['subjects'] = array_slice(array_values(array_unique($subjects)), 0, 30);
+        }
         if (!empty($itemData['dry_run'])) {
             $payload['dryRun'] = true;
         }
@@ -305,6 +346,17 @@ class ItemPayloadMapper
         $dcType = $item->value('dcterms:type');
         $dcPublisher = $item->value('dcterms:publisher');
         $dcLicense = $item->value('dcterms:license') ?: $item->value('dcterms:rights');
+        $dcLanguage = $item->value('dcterms:language');
+        $subjects = [];
+        $subjectVals = $item->value('dcterms:subject', ['all' => true]);
+        if (is_array($subjectVals)) {
+            foreach ($subjectVals as $sv) {
+                $val = trim((string) $sv->value());
+                if ($val !== '') {
+                    $subjects[] = $val;
+                }
+            }
+        }
 
         return self::buildFromArray([
             'is_public' => true,
@@ -318,6 +370,8 @@ class ItemPayloadMapper
             'dc_type' => $dcType ? (string) $dcType->value() : '',
             'publisher' => $dcPublisher ? (string) $dcPublisher->value() : '',
             'license' => $dcLicense ? (string) ($dcLicense->uri() ?: $dcLicense->value()) : '',
+            'language' => $dcLanguage ? (string) $dcLanguage->value() : '',
+            'subjects' => $subjects,
             'sha256' => $sha256,
             'media_type' => $mediaType,
             'tdm_reservation' => ($options['tdm_reservation'] ?? true) !== false,
